@@ -1,0 +1,56 @@
+[project]
+name = "corp-rag-assistant"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Arystanmxn", email = "osp.ars.work@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.2",
+    "httpx>=0.29.0",
+    "imap-tools>=1.16.0",
+    "llama-index>=0.14.26",
+    "llama-index-embeddings-ollama>=0.11.0",
+    "llama-index-llms-ollama>=0.12.0",
+    "ollama>=0.6.5",
+    "pydantic-settings>=2.16.4",
+    "qdrant-client>=1.20.0",
+    "uvicorn>=0.56.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.11,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "corp_rag"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["llama_index.llms.ollama", "llama_index.embeddings.ollama"]
+ignore_missing_imports = true
