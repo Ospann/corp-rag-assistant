@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     )
     onec_page_size: int = Field(default=100, gt=0)
     onec_timeout: float = Field(default=30.0, gt=0)
+    onec_max_retries: int = Field(default=3, ge=0)
+    onec_backoff: float = Field(default=0.5, ge=0)
 
     ollama_base_url: str = "http://localhost:11434"
     ollama_llm_model: str = "qwen2.5:7b"

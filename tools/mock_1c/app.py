@@ -66,6 +66,7 @@ def get_entity(
     entity: str,
     request: Request,
     fmt: Annotated[str | None, Query(alias="$format")] = None,
+    orderby: Annotated[str | None, Query(alias="$orderby")] = None,
     top: Annotated[int | None, Query(alias="$top", ge=0)] = None,
     skip: Annotated[int, Query(alias="$skip", ge=0)] = 0,
 ) -> dict[str, Any]:
@@ -75,6 +76,11 @@ def get_entity(
     if entity not in dataset:
         raise ODataError(404, f"Не найден ресурс: {entity}")
     records = dataset[entity]
+    if orderby:
+        field = orderby.strip()
+        if any(field not in record for record in records):
+            raise ODataError(400, f"Неизвестное поле в $orderby: {field}")
+        records = sorted(records, key=lambda record: record[field])
     page = records[skip:] if top is None else records[skip : skip + top]
     base = str(request.base_url).rstrip("/") + ODATA_PREFIX
     return {"odata.metadata": f"{base}/$metadata#{entity}", "value": page}

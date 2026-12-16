@@ -1,7 +1,8 @@
 import json
 import logging
 import sys
-from collections.abc import Iterator
+import time
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import TracebackType
 from typing import Any, Self
@@ -14,6 +15,9 @@ from corp_rag.config import Settings, get_settings
 logger = logging.getLogger(__name__)
 
 JsonObject = dict[str, Any]
+
+RETRY_STATUSES = frozenset({429, 502, 503, 504})
+MAX_RETRY_AFTER = 30.0
 
 
 class OneCError(RuntimeError):
@@ -36,12 +40,24 @@ class OneCClient:
         password: str = "",
         page_size: int = 100,
         timeout: float = 30.0,
+        max_retries: int = 3,
+        backoff: float = 0.5,
+        include_deleted: bool = False,
         http: httpx.Client | None = None,
+        sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         if page_size <= 0:
             raise ValueError("page_size must be positive")
+        if max_retries < 0:
+            raise ValueError("max_retries must be non-negative")
+        if backoff < 0:
+            raise ValueError("backoff must be non-negative")
         self._base_url = base_url.rstrip("/")
         self._page_size = page_size
+        self._max_retries = max_retries
+        self._backoff = backoff
+        self._include_deleted = include_deleted
+        self._sleep = sleep
         self._owns_http = http is None
         self._http = http or httpx.Client(
             auth=httpx.BasicAuth(username, password),
@@ -56,6 +72,8 @@ class OneCClient:
             password=settings.onec_password.get_secret_value(),
             page_size=settings.onec_page_size,
             timeout=settings.onec_timeout,
+            max_retries=settings.onec_max_retries,
+            backoff=settings.onec_backoff,
         )
 
     def __enter__(self) -> Self:
@@ -80,20 +98,22 @@ class OneCClient:
         skip = 0
         while True:
             page = self._fetch_page(entity, top=self._page_size, skip=skip)
-            yield from page
+            for record in page:
+                if self._include_deleted or record.get("DeletionMark") is not True:
+                    yield record
             if len(page) < self._page_size:
                 return
             skip += self._page_size
 
     def _fetch_page(self, entity: str, top: int, skip: int) -> list[JsonObject]:
         url = self.entity_url(entity)
-        params = {"$format": "json", "$top": str(top), "$skip": str(skip)}
-        try:
-            response = self._http.get(url, params=params)
-        except httpx.TimeoutException as exc:
-            raise OneCError(f"1С: таймаут запроса к {url} ({entity})") from exc
-        except httpx.TransportError as exc:
-            raise OneCError(f"1С: не удалось подключиться к {url}: {exc}") from exc
+        params = {
+            "$format": "json",
+            "$orderby": "Ref_Key",
+            "$top": str(top),
+            "$skip": str(skip),
+        }
+        response = self._get_with_retries(url, entity, params)
 
         if response.status_code == httpx.codes.UNAUTHORIZED:
             raise OneCAuthError(
@@ -106,18 +126,83 @@ class OneCClient:
                 "опубликована в составе стандартного интерфейса OData."
             )
         if response.is_error:
-            raise OneCError(f"1С: HTTP {response.status_code} для {entity}: {response.text[:300]}")
+            detail = _odata_error_message(response)
+            suffix = f": {detail}" if detail else ""
+            raise OneCError(f"1С: HTTP {response.status_code} для {entity}{suffix}")
 
         try:
             payload = response.json()
         except ValueError as exc:
-            raise OneCError(
-                f"1С: ответ для {entity} не является JSON: {response.text[:300]}"
-            ) from exc
+            raise OneCError(f"1С: ответ для {entity} не является JSON") from exc
         value = payload.get("value") if isinstance(payload, dict) else None
         if not isinstance(value, list):
             raise OneCError(f"1С: в ответе для {entity} нет массива 'value'")
         return value
+
+    def _get_with_retries(self, url: str, entity: str, params: dict[str, str]) -> httpx.Response:
+        attempt = 0
+        while True:
+            try:
+                response = self._http.get(url, params=params)
+            except httpx.TimeoutException as exc:
+                if attempt >= self._max_retries:
+                    raise OneCError(f"1С: таймаут запроса к {url} ({entity})") from exc
+                reason = "таймаут"
+                delay = self._backoff_delay(attempt)
+            except httpx.TransportError as exc:
+                if attempt >= self._max_retries:
+                    raise OneCError(f"1С: не удалось подключиться к {url}: {exc}") from exc
+                reason = type(exc).__name__
+                delay = self._backoff_delay(attempt)
+            else:
+                if response.status_code not in RETRY_STATUSES or attempt >= self._max_retries:
+                    return response
+                reason = f"HTTP {response.status_code}"
+                retry_after = _retry_after(response)
+                delay = self._backoff_delay(attempt) if retry_after is None else retry_after
+            attempt += 1
+            logger.warning(
+                "1С: %s для %s, повтор %d/%d через %.1f с",
+                reason,
+                entity,
+                attempt,
+                self._max_retries,
+                delay,
+            )
+            self._sleep(delay)
+
+    def _backoff_delay(self, attempt: int) -> float:
+        return float(self._backoff * 2**attempt)
+
+
+def _retry_after(response: httpx.Response) -> float | None:
+    header = response.headers.get("Retry-After")
+    if header is None:
+        return None
+    try:
+        seconds = float(header)
+    except ValueError:
+        return None
+    if seconds < 0:
+        return None
+    return min(seconds, MAX_RETRY_AFTER)
+
+
+def _odata_error_message(response: httpx.Response) -> str | None:
+    try:
+        payload = response.json()
+    except ValueError:
+        return None
+    if not isinstance(payload, dict):
+        return None
+    error = payload.get("odata.error")
+    if not isinstance(error, dict):
+        return None
+    message = error.get("message")
+    if not isinstance(message, dict):
+        return None
+    value = message.get("value")
+    return value if isinstance(value, str) else None
 
 
 def dump_entity(client: OneCClient, entity: str, out_dir: Path) -> int:
