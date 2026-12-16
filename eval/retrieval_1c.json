@@ -1,0 +1,40 @@
+[
+  {"id": "inv-number-8", "category": "номер счёта", "question": "Какая сумма у счёта 0000-000008?", "expected": ["invoice:0000-000008"]},
+  {"id": "inv-number-17", "category": "номер счёта", "question": "Кто ответственный за счёт № 0000-000017?", "expected": ["invoice:0000-000017"]},
+  {"id": "inv-number-short-3", "category": "номер счёта", "question": "Что входит в счёт номер 3?", "expected": ["invoice:0000-000003"]},
+  {"id": "inv-number-26", "category": "номер счёта", "question": "По какому договору выставлен счёт 0000-000026?", "expected": ["invoice:0000-000026"]},
+  {"id": "inv-number-12", "category": "номер счёта", "question": "Проведён ли счёт на оплату 0000-000012?", "expected": ["invoice:0000-000012"]},
+
+  {"id": "contract-number-008", "category": "номер договора", "question": "С кем заключён договор 25-008?", "expected": ["contract:25-008"]},
+  {"id": "contract-number-029", "category": "номер договора", "question": "До какого числа действует договор № 24-029?", "expected": ["contract:24-029"]},
+  {"id": "contract-number-016", "category": "номер договора", "question": "Кто ответственный по договору поставки 24-016?", "expected": ["contract:24-016"]},
+
+  {"id": "inn-alfa", "category": "ИНН", "question": "Чей ИНН 7804332182?", "expected": ["counterparty:ПАО «Альфа-Снаб»"]},
+  {"id": "inn-volga", "category": "ИНН", "question": "Найди контрагента с ИНН 1673829971", "expected": ["counterparty:ООО «Волга-Транс»"]},
+  {"id": "inn-ip-ivanov", "category": "ИНН", "question": "Кому принадлежит ИНН 546026064792?", "expected": ["counterparty:ИП Иванов Сергей Петрович"]},
+
+  {"id": "cp-technoline-contracts", "category": "контрагент", "question": "Какие договоры заключены с ТехноЛайн?", "expected": ["contract:24-003", "contract:24-028", "counterparty:АО «ТехноЛайн»"]},
+  {"id": "cp-meridian-invoices", "category": "контрагент", "question": "Какие счета выставлены Меридиану?", "expected": ["invoice:0000-000008", "invoice:0000-000030"]},
+  {"id": "cp-romashka-address", "category": "контрагент", "question": "Какой юридический адрес у Ромашки?", "expected": ["counterparty:АО «Ромашка»"]},
+  {"id": "cp-medtech-full-name", "category": "контрагент", "question": "Полное наименование МедТехники", "expected": ["counterparty:ООО «МедТехника»"]},
+  {"id": "cp-zakharova", "category": "контрагент", "question": "Что мы продавали ИП Захаровой?", "expected": ["invoice:0000-000022", "contract:25-022"]},
+
+  {"id": "user-lawyer", "category": "сотрудник", "question": "Кто у нас юрист?", "expected": ["user:Орлов Игорь Николаевич"]},
+  {"id": "user-accountant-invoices", "category": "сотрудник", "question": "Какие счета выставляла Павлова Ольга Сергеевна?", "expected": ["invoice:0000-000011", "invoice:0000-000012", "invoice:0000-000015"]},
+  {"id": "user-head-role", "category": "сотрудник", "question": "Какая должность у Смирновой Елены Викторовны?", "expected": ["user:Смирнова Елена Викторовна"]},
+
+  {"id": "goods-1c-license", "category": "товар", "question": "Кому продавали лицензии 1С:Бухгалтерия?", "expected": ["invoice:0000-000002", "invoice:0000-000022", "invoice:0000-000027"]},
+  {"id": "goods-only-server-mounting", "category": "товар", "question": "Счёт только на услуги по монтажу оборудования", "expected": ["invoice:0000-000009"]},
+  {"id": "goods-only-monitor", "category": "товар", "question": "В каком счёте был только монитор Dell 27 дюймов?", "expected": ["invoice:0000-000010"]},
+
+  {"id": "status-not-posted", "category": "статус", "question": "Какие счета не проведены?", "expected": ["invoice:0000-000014", "invoice:0000-000028"]},
+
+  {"id": "geo-kazan", "category": "город", "question": "Какие контрагенты находятся в Казани?", "expected": ["counterparty:ООО «Волга-Транс»"]},
+  {"id": "geo-irkutsk", "category": "город", "question": "Контрагенты из Иркутска", "expected": ["counterparty:АО «Уральские Машины»", "counterparty:ООО «Фарватер»", "counterparty:ИП Захарова Марина Олеговна", "counterparty:ИП Беляев Артём Ильич"]},
+
+  {"id": "comment-prepayment", "category": "смысловой", "question": "По какому счёту договорились о предоплате половины суммы?", "expected": ["invoice:0000-000021"]},
+  {"id": "supply-from-ip", "category": "смысловой", "question": "У каких индивидуальных предпринимателей мы закупаем?", "expected": ["contract:24-023", "contract:24-024", "contract:24-025"]},
+  {"id": "paraphrase-meridian-date", "category": "смысловой", "question": "Сколько Меридиан должен заплатить по счёту от 21 сентября 2025 года?", "expected": ["invoice:0000-000008"]},
+  {"id": "largest-invoice-ivanov", "category": "смысловой", "question": "Счёт ИП Иванову на сервер и коммутатор с монтажом", "expected": ["invoice:0000-000021"]},
+  {"id": "supplier-contract-alfa", "category": "смысловой", "question": "Покупаем ли мы что-то у Альфа-Снаб?", "expected": ["contract:25-026"]}
+]
