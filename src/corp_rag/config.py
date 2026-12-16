@@ -36,9 +36,16 @@ class Settings(BaseSettings):
     onec_backoff: float = Field(default=0.5, ge=0)
 
     ollama_base_url: str = "http://localhost:11434"
-    ollama_llm_model: str = "qwen2.5:7b"
+    ollama_llm_model: str = "qwen3.5:9b"
     ollama_embed_model: str = "bge-m3"
     ollama_request_timeout: float = Field(default=120.0, gt=0)
+    ollama_thinking: bool = False
+
+    qdrant_url: str = ""
+    qdrant_api_key: SecretStr = SecretStr("")
+    qdrant_collection: str = "corp_rag"
+
+    rag_top_k: int = Field(default=5, gt=0)
 
     @field_validator("onec_entities", mode="before")
     @classmethod
@@ -53,6 +60,10 @@ class Settings(BaseSettings):
     @property
     def raw_dir(self) -> Path:
         return self.data_dir / "raw"
+
+    @property
+    def qdrant_local_dir(self) -> Path:
+        return self.data_dir / "qdrant_local"
 
 
 @lru_cache

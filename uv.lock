@@ -480,6 +480,7 @@ dependencies = [
     { name = "llama-index" },
     { name = "llama-index-embeddings-ollama" },
     { name = "llama-index-llms-ollama" },
+    { name = "llama-index-vector-stores-qdrant" },
     { name = "ollama" },
     { name = "pydantic-settings" },
     { name = "qdrant-client" },
@@ -501,6 +502,7 @@ requires-dist = [
     { name = "llama-index", specifier = ">=0.14.26" },
     { name = "llama-index-embeddings-ollama", specifier = ">=0.11.0" },
     { name = "llama-index-llms-ollama", specifier = ">=0.12.0" },
+    { name = "llama-index-vector-stores-qdrant", specifier = ">=0.11.0" },
     { name = "ollama", specifier = ">=0.6.5" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
     { name = "qdrant-client", specifier = ">=1.20.0" },
@@ -1318,6 +1320,20 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/05/8a/5639e07c2c7b8c5386cc40743b4db07b217e0d5f781ba3794a53db615a5c/llama_index_llms_openai-0.9.1.tar.gz", hash = "sha256:b64dc0680d27dd99322c3bd81b670ca063ac86654fabbcde381152a88e5b2e5c", size = 27961, upload-time = "2026-12-02T20:08:29.962Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/43/0c/25dc53e52643800479dae7e67e0f1e5cac0935e6eac3879a97770bef879c/llama_index_llms_openai-0.9.1-py3-none-any.whl", hash = "sha256:151141f81982b326e5a6f1195e75e14728b70b76bf87ef6e2287e3fb6dce9cad", size = 28986, upload-time = "2026-12-02T20:08:29.207Z" },
+]
+
+[[package]]
+name = "llama-index-vector-stores-qdrant"
+version = "0.11.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "grpcio" },
+    { name = "llama-index-core" },
+    { name = "qdrant-client" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/df/ff/648de6aa127d6cc902a32597620e81a8c077adbe26d1f05a8a4dbf22dbc8/llama_index_vector_stores_qdrant-0.11.0.tar.gz", hash = "sha256:0a8abae01901fb8f42bfe2cc2edaa99cea834c05b2a943b1c255e8e9d620c1b4", size = 14776, upload-time = "2026-11-14T02:39:04.829Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/85/7b/a1112df3c3b1787ea2c8945513b2bafad8a79ce4d0dcd34a8c876821abb9/llama_index_vector_stores_qdrant-0.11.0-py3-none-any.whl", hash = "sha256:d43fc49c1ab1cc6d51547f933adb1e6e88b3ef7d1639deab1674e34d0bdb56d2", size = 15053, upload-time = "2026-11-14T02:39:03.919Z" },
 ]
 
 [[package]]

@@ -15,6 +15,7 @@ def get_llm(settings: Settings | None = None) -> Ollama:
         model=settings.ollama_llm_model,
         base_url=settings.ollama_base_url,
         request_timeout=settings.ollama_request_timeout,
+        thinking=settings.ollama_thinking,
     )
 
 
@@ -27,6 +28,21 @@ def get_embed_model(settings: Settings | None = None) -> OllamaEmbedding:
     )
 
 
+def describe_ollama_error(exc: Exception, settings: Settings) -> str | None:
+    if isinstance(exc, httpx.ConnectError):
+        return (
+            f"Не удалось подключиться к Ollama по адресу {settings.ollama_base_url}. "
+            "Запустите её: docker compose up -d ollama"
+        )
+    if isinstance(exc, ollama.ResponseError) and exc.status_code == 404:
+        return (
+            f"Модель не найдена в Ollama: {exc.error}. "
+            f"Загрузите её: ollama pull {settings.ollama_llm_model} && "
+            f"ollama pull {settings.ollama_embed_model}"
+        )
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Smoke-проверка Qwen и эмбеддингов через Ollama")
     parser.add_argument("question", help="Вопрос модели")
@@ -37,23 +53,12 @@ def main(argv: list[str] | None = None) -> int:
     try:
         answer = get_llm(settings).complete(question)
         embedding = get_embed_model(settings).get_text_embedding(question)
-    except httpx.ConnectError:
-        print(
-            f"Не удалось подключиться к Ollama по адресу {settings.ollama_base_url}. "
-            "Запустите её: docker compose up -d ollama",
-            file=sys.stderr,
-        )
+    except (httpx.ConnectError, ollama.ResponseError) as exc:
+        message = describe_ollama_error(exc, settings)
+        if message is None:
+            raise
+        print(message, file=sys.stderr)
         return 1
-    except ollama.ResponseError as exc:
-        if exc.status_code == 404:
-            print(
-                f"Модель не найдена в Ollama: {exc.error}. "
-                f"Загрузите её: ollama pull {settings.ollama_llm_model} && "
-                f"ollama pull {settings.ollama_embed_model}",
-                file=sys.stderr,
-            )
-            return 1
-        raise
 
     print(answer.text)
     print(f"Размерность эмбеддинга: {len(embedding)}")
